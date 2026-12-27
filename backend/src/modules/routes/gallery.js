@@ -2,19 +2,20 @@ import { Router } from 'express';
 import Photo from '../models/Photo.js';
 import { upload } from '../utils/storage.js';
 import { requireAuth } from '../middleware/auth.js';
+import { asyncHandler, escapeRegex } from '../utils/asyncHandler.js';
 
 const router = Router();
 
-router.get('/', async (req, res) => {
+router.get('/', asyncHandler(async (req, res) => {
   const { tag, q } = req.query;
   const filter = {};
   if (tag) filter.tags = tag;
-  if (q) filter.$or = [{ title: { $regex: q, $options: 'i' } }];
+  if (q) filter.$or = [{ title: { $regex: escapeRegex(q), $options: 'i' } }];
   const items = await Photo.find(filter).sort({ createdAt: -1 });
   res.json(items);
-});
+}));
 
-router.post('/', requireAuth, upload.single('images'), async (req, res) => {
+router.post('/', requireAuth, upload.single('images'), asyncHandler(async (req, res) => {
   const { title, tags } = req.body || {};
   const tagsArr = typeof tags === 'string' ? tags.split(',').map((t) => t.trim()) : tags || [];
   const base = `${req.protocol}://${req.get('host')}`;
@@ -27,12 +28,12 @@ router.post('/', requireAuth, upload.single('images'), async (req, res) => {
   });
 
   res.json(created);
-});
+}));
 
-router.delete('/:id', requireAuth, async (req, res) => {
+router.delete('/:id', requireAuth, asyncHandler(async (req, res) => {
   await Photo.findByIdAndDelete(req.params.id);
   res.json({ success: true });
-});
+}));
 
 export default router;
 

@@ -13,7 +13,6 @@ const UserSchema = new mongoose.Schema(
       enum: ['pending', 'active', 'inactive'], 
       default: 'pending' 
     },
-    dateOfBirth: { type: Date },
     serviceDetails: {
       branch: { type: String },
       rank: { type: String },

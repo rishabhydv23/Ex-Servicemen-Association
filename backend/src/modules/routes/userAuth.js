@@ -2,13 +2,14 @@ import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Member from '../models/Member.js';
+import { requireUserAuth } from '../middleware/auth.js';
 
 const router = Router();
 
 // Register a new user
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, phone, address, dateOfBirth, serviceDetails } = req.body || {};
+    const { name, email, password, phone, address, serviceDetails } = req.body || {};
     
     // Validation
     if (!name || !email || !password) {
@@ -22,7 +23,7 @@ router.post('/register', async (req, res) => {
     }
     
     // Create user with password
-    const userData = { name, email, phone, address, dateOfBirth, serviceDetails };
+    const userData = { name, email, phone, address, serviceDetails };
     const user = await User.createWithPassword(userData, password);
 
     // Also add to members list (best effort)
@@ -49,7 +50,6 @@ router.post('/register', async (req, res) => {
         phone: user.phone,
         address: user.address,
         membershipStatus: user.membershipStatus,
-        dateOfBirth: user.dateOfBirth,
         serviceDetails: user.serviceDetails
       }
     });
@@ -93,13 +93,35 @@ router.post('/login', async (req, res) => {
         phone: user.phone,
         address: user.address,
         membershipStatus: user.membershipStatus,
-        dateOfBirth: user.dateOfBirth,
         serviceDetails: user.serviceDetails
       }
     });
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ message: 'Server error during login' });
+  }
+});
+
+// Get current authenticated user profile
+router.get('/me', requireUserAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('-passwordHash');
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    res.json({
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      membershipStatus: user.membershipStatus,
+      dateOfBirth: user.dateOfBirth,
+      serviceDetails: user.serviceDetails
+    });
+  } catch (error) {
+    console.error('Fetch profile error:', error);
+    res.status(500).json({ message: 'Server error fetching profile' });
   }
 });
 

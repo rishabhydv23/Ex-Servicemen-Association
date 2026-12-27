@@ -14,12 +14,14 @@ export default function Dashboard() {
   }, [])
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
-      <h1 className="text-2xl font-bold text-navy font-serif">Admin Dashboard</h1>
-      <div className="grid md:grid-cols-3 gap-4 mt-6">
-        <Card title="Notifications" value={stats.notifications} to="/admin/notifications" />
-        <Card title="Events" value={stats.events} to="/admin/events" />
-        <Card title="Members" value={stats.members} to="/admin/members" />
+    <div className="bg-gray-50 min-h-screen py-10 px-4">
+      <div className="max-w-6xl mx-auto">
+        <h1 className="text-3xl font-bold text-navy font-serif">Admin Dashboard</h1>
+        <div className="grid md:grid-cols-3 gap-6 mt-6">
+          <Card title="Notifications" value={stats.notifications} to="/admin/notifications" />
+          <Card title="Events" value={stats.events} to="/admin/events" />
+          <Card title="Members" value={stats.members} to="/admin/members" />
+        </div>
       </div>
     </div>
   )
@@ -27,9 +29,9 @@ export default function Dashboard() {
 
 function Card({ title, value, to }: { title: string, value: number, to: string }) {
   return (
-    <Link to={to} className="border rounded p-4 bg-white shadow hover:shadow-md transition">
-      <div className="text-gray-500 text-sm">{title}</div>
-      <div className="text-2xl font-bold text-navy">{value}</div>
+    <Link to={to} className="card card-hover p-6 block">
+      <div className="text-gray-500 text-sm font-medium">{title}</div>
+      <div className="text-3xl font-bold text-navy mt-1">{value}</div>
     </Link>
   )
 }

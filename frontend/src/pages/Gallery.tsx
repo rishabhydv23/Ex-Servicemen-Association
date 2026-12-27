@@ -30,8 +30,8 @@ export default function Gallery() {
       {/* Header */}
       <div className="bg-gradient-to-r from-navy to-navyDark text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-white text-4xl md:text-5xl mb-2 font-bold font-serif">Photo Gallery</h1>
-          <p className="text-lg text-white/90">Memories from our events, activities, and community gatherings</p>
+          <h1 className="text-white text-4xl md:text-5xl mb-2 font-bold font-serif drop-shadow-lg">Photo Gallery</h1>
+          <p className="text-lg text-white/90 drop-shadow-md">Memories from our events, activities, and community gatherings</p>
         </div>
       </div>
 

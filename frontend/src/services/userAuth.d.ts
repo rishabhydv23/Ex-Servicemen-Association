@@ -4,6 +4,7 @@ export interface UserData {
   name: string;
   email: string;
   phone?: string;
+  address?: string;
   membershipStatus?: string;
   serviceDetails?: {
     branch?: string;
@@ -35,4 +36,5 @@ export function registerUser(userData: RegisterData): Promise<AuthResponse>;
 export function loginUser(credentials: LoginCredentials): Promise<AuthResponse>;
 export function logoutUser(): void;
 export function getCurrentUser(): UserData | null;
+export function fetchCurrentUser(): Promise<UserData | null>;
 export function isAuthenticated(): boolean;

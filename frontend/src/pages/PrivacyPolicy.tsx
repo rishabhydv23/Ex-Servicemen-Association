@@ -6,8 +6,8 @@ export default function PrivacyPolicy() {
       {/* Header */}
       <div className="bg-gradient-to-r from-navy to-navyDark text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-white text-4xl md:text-5xl mb-2 font-bold font-serif">Privacy Policy</h1>
-          <p className="text-lg text-white/90">Your privacy is important to us</p>
+          <h1 className="text-white text-4xl md:text-5xl mb-2 font-bold font-serif drop-shadow-lg">Privacy Policy</h1>
+          <p className="text-lg text-white/90 drop-shadow-md">Your privacy is important to us</p>
         </div>
       </div>
 
@@ -18,7 +18,7 @@ export default function PrivacyPolicy() {
               This Privacy Policy describes how Ex-Servicemen Service Foundation ("we", "us", or "our") collects, uses, and shares your personal information when you visit our website or use our services.
             </p>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">Information We Collect</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">Information We Collect</h2>
             
             <h3 className="text-xl font-semibold text-navy mb-3">Personal Information</h3>
             <p className="text-gray-700 mb-4">
@@ -43,7 +43,7 @@ export default function PrivacyPolicy() {
               <li>Referring URLs and exit pages</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">How We Use Your Information</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">How We Use Your Information</h2>
             <p className="text-gray-700 mb-4">
               We use the collected information for various purposes:
             </p>
@@ -56,7 +56,7 @@ export default function PrivacyPolicy() {
               <li>To analyze usage patterns and improve user experience</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">Information Sharing</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">Information Sharing</h2>
             <p className="text-gray-700 mb-4">
               We may share your information in the following situations:
             </p>
@@ -67,17 +67,17 @@ export default function PrivacyPolicy() {
               <li>With your consent or at your direction</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">Data Security</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">Data Security</h2>
             <p className="text-gray-700 mb-6">
               We implement appropriate security measures to protect your personal information from unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the Internet or electronic storage is 100% secure.
             </p>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">Data Retention</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">Data Retention</h2>
             <p className="text-gray-700 mb-6">
               We retain your personal information for as long as necessary to fulfill the purposes outlined in this policy, unless a longer retention period is required by law.
             </p>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">Your Rights</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">Your Rights</h2>
             <p className="text-gray-700 mb-4">
               Depending on your location, you may have certain rights regarding your personal information:
             </p>
@@ -88,22 +88,22 @@ export default function PrivacyPolicy() {
               <li>The right to withdraw consent</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">Cookies</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">Cookies</h2>
             <p className="text-gray-700 mb-6">
               We use cookies and similar tracking technologies to enhance your browsing experience. You can control cookies through your browser settings.
             </p>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">Children's Privacy</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">Children's Privacy</h2>
             <p className="text-gray-700 mb-6">
               Our services are not intended for individuals under the age of 18. We do not knowingly collect personal information from children.
             </p>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">Changes to This Policy</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">Changes to This Policy</h2>
             <p className="text-gray-700 mb-6">
               We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the effective date.
             </p>
 
-            <h2 className="text-2xl font-bold text-white mb-4 font-serif mt-8">Contact Us</h2>
+            <h2 className="text-2xl font-bold text-navy mb-4 font-serif mt-8">Contact Us</h2>
             <p className="text-gray-700 mb-4">
               If you have any questions about this Privacy Policy, please contact us:
             </p>

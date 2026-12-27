@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
+import { INDIA_STATES_DISTRICTS } from '../data/indiaStatesDistricts';
 
 const baseURL = import.meta.env.VITE_API_URL || '/api';
 
@@ -16,8 +17,9 @@ interface FormData {
   email: string;
   password: string;
   phone: string;
-  address: string;
-  dateOfBirth: string;
+  state: string;
+  district: string;
+  city: string;
   serviceDetails: ServiceDetails;
 }
 
@@ -27,8 +29,9 @@ export default function Register() {
     email: '',
     password: '',
     phone: '',
-    address: '',
-    dateOfBirth: '',
+    state: '',
+    district: '',
+    city: '',
     serviceDetails: {
       branch: '',
       rank: '',
@@ -41,9 +44,15 @@ export default function Register() {
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    if (name.startsWith('service.')) {
+    if (name === 'state') {
+      setFormData(prev => ({
+        ...prev,
+        state: value,
+        district: ''
+      }));
+    } else if (name.startsWith('service.')) {
       const serviceName = name.split('.')[1] as keyof ServiceDetails;
       setFormData(prev => ({
         ...prev,
@@ -63,7 +72,9 @@ export default function Register() {
     setError('');
     
     try {
-      const response = await axios.post(`${baseURL}/user-auth/register`, formData);
+      const { state, district, city, ...rest } = formData;
+      const address = [city.trim(), district, state].filter(Boolean).join(', ');
+      const response = await axios.post(`${baseURL}/user-auth/register`, { ...rest, address });
       localStorage.setItem('user-token', response.data.token);
       // Redirect to user dashboard or home page after successful registration
       navigate('/');
@@ -79,10 +90,11 @@ export default function Register() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold text-center mb-8 text-navy font-serif">Register as Ex-Serviceman</h1>
+    <div className="bg-gray-50 min-h-screen py-12 px-4">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-3xl font-bold text-center mb-8 text-navy font-serif">Register as Ex-Serviceman</h1>
       
-      <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 rounded-lg shadow-md">
+        <form onSubmit={handleSubmit} className="card space-y-6 p-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-gray-700 mb-2">Full Name *</label>
@@ -91,7 +103,7 @@ export default function Register() {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="input-field"
               required
             />
           </div>
@@ -103,7 +115,7 @@ export default function Register() {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="input-field"
               required
             />
           </div>
@@ -115,7 +127,7 @@ export default function Register() {
               name="password"
               value={formData.password}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="input-field"
               required
             />
           </div>
@@ -127,35 +139,63 @@ export default function Register() {
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="input-field"
             />
           </div>
           
           <div className="md:col-span-2">
             <label className="block text-gray-700 mb-2">Address</label>
-            <textarea
-              name="address"
-              value={formData.address}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              rows={3}
-            ></textarea>
-          </div>
-          
-          <div>
-            <label className="block text-gray-700 mb-2">Date of Birth</label>
-            <input
-              type="date"
-              name="dateOfBirth"
-              value={formData.dateOfBirth}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">State</label>
+                <select
+                  name="state"
+                  value={formData.state}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Select State</option>
+                  {Object.keys(INDIA_STATES_DISTRICTS).map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">District</label>
+                <select
+                  name="district"
+                  value={formData.district}
+                  onChange={handleChange}
+                  disabled={!formData.state}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                >
+                  <option value="">{formData.state ? 'Select District' : 'Select State first'}</option>
+                  {(INDIA_STATES_DISTRICTS[formData.state] || []).map((dist) => (
+                    <option key={dist} value={dist}>
+                      {dist}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">City</label>
+                <input
+                  type="text"
+                  name="city"
+                  value={formData.city}
+                  onChange={handleChange}
+                  placeholder="Enter City / Town"
+                  className="input-field"
+                />
+              </div>
+            </div>
           </div>
         </div>
         
         <div className="border-t pt-6">
-          <h2 className="text-xl font-semibold mb-4">Service Details</h2>
+          <h2 className="text-xl font-bold text-navy font-serif mb-4">Service Details</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -165,7 +205,7 @@ export default function Register() {
                 name="service.branch"
                 value={formData.serviceDetails.branch}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="input-field"
                 placeholder="Army, Navy, Air Force, etc."
               />
             </div>
@@ -177,7 +217,7 @@ export default function Register() {
                 name="service.rank"
                 value={formData.serviceDetails.rank}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="input-field"
               />
             </div>
             
@@ -188,7 +228,7 @@ export default function Register() {
                 name="service.fromDate"
                 value={formData.serviceDetails.fromDate}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="input-field"
               />
             </div>
             
@@ -199,7 +239,7 @@ export default function Register() {
                 name="service.toDate"
                 value={formData.serviceDetails.toDate}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="input-field"
               />
             </div>
           </div>
@@ -210,7 +250,7 @@ export default function Register() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-600 text-white py-3 rounded-md hover:bg-blue-700 transition duration-300 disabled:opacity-50"
+          className="btn-primary w-full py-3 disabled:opacity-50"
         >
           {loading ? 'Registering...' : 'Register'}
         </button>
@@ -219,10 +259,11 @@ export default function Register() {
       <div className="text-center mt-6">
         <p className="text-gray-600">
           Already have an account?{' '}
-          <Link to="/login" className="text-blue-600 hover:underline">
+          <Link to="/login" className="text-navy font-medium hover:underline">
             Login here
           </Link>
         </p>
+      </div>
       </div>
     </div>
   );

@@ -20,6 +20,7 @@ import publicRoutes from './routes/public.js';
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 // Use the PORT from environment or default to 10000 for Render
 const PORT = process.env.PORT || 10000;
 
@@ -53,7 +54,9 @@ const corsOptions = {
 };
 
 // Middleware
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -90,7 +93,7 @@ app.use((_req, _res, next) => {
 // Error handler
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
-  const status = err.status || 500;
+  const status = err.name === 'CastError' ? 400 : (err.status || 500);
   res.status(status).json({
     message: err.message || 'Server error',
     status,

@@ -41,15 +41,32 @@ export const logoutUser = () => {
   localStorage.removeItem('user-token');
 };
 
-// Get current user
+// Get current user from token payload
 export const getCurrentUser = () => {
   const token = localStorage.getItem('user-token');
   if (!token) return null;
   
   try {
     const payload = JSON.parse(atob(token.split('.')[1]));
+    if (payload.exp && payload.exp * 1000 < Date.now()) {
+      localStorage.removeItem('user-token');
+      return null;
+    }
     return payload;
   } catch (error) {
+    return null;
+  }
+};
+
+// Fetch full user profile from backend
+export const fetchCurrentUser = async () => {
+  try {
+    const response = await userApi.get('/me');
+    return response.data;
+  } catch (error) {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('user-token');
+    }
     return null;
   }
 };
