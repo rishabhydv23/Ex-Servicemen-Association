@@ -40,6 +40,10 @@ export default function Register() {
     }
   });
   
+  const [step, setStep] = useState<'form' | 'otp'>('form');
+  const [otpToken, setOtpToken] = useState<string>('');
+  const [otpCode, setOtpCode] = useState<string>('');
+  const [infoMessage, setInfoMessage] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
@@ -66,17 +70,50 @@ export default function Register() {
     }
   };
 
+  const requestOtp = async () => {
+    setLoading(true);
+    setError('');
+    setInfoMessage('');
+
+    try {
+      const response = await axios.post(`${baseURL}/user-auth/send-otp`, {
+        email: formData.email.trim(),
+      });
+      setOtpToken(response.data.otpToken);
+      setOtpCode('');
+      setStep('otp');
+      setInfoMessage(`A 6-digit verification code has been sent to ${formData.email.trim()}.`);
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setError(err.response?.data?.message || 'Failed to send verification code');
+      } else {
+        setError('Failed to send verification code');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (step === 'form') {
+      await requestOtp();
+      return;
+    }
+
     setLoading(true);
     setError('');
     
     try {
       const { state, district, city, ...rest } = formData;
       const address = [city.trim(), district, state].filter(Boolean).join(', ');
-      const response = await axios.post(`${baseURL}/user-auth/register`, { ...rest, address });
+      const response = await axios.post(`${baseURL}/user-auth/register`, {
+        ...rest,
+        address,
+        otpToken,
+        otpCode: otpCode.trim(),
+      });
       localStorage.setItem('user-token', response.data.token);
-      // Redirect to user dashboard or home page after successful registration
       navigate('/');
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -95,6 +132,60 @@ export default function Register() {
         <h1 className="text-3xl font-bold text-center mb-8 text-navy font-serif">Register as Ex-Serviceman</h1>
       
         <form onSubmit={handleSubmit} className="card space-y-6 p-8">
+        {step === 'otp' ? (
+          <div className="space-y-6">
+            <div className="bg-blue-50 border border-blue-200 text-blue-900 rounded-lg p-4 text-sm">
+              {infoMessage || `Enter the 6-digit verification code sent to ${formData.email}.`}
+            </div>
+
+            <div>
+              <label className="block text-gray-700 mb-2">Email Verification Code (OTP) *</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="Enter 6-digit code"
+                className="input-field text-center tracking-widest text-xl font-semibold"
+                required
+              />
+            </div>
+
+            {error && <div className="text-red-600 text-center py-2">{error}</div>}
+
+            <button
+              type="submit"
+              disabled={loading || otpCode.length < 6}
+              className="btn-primary w-full py-3 disabled:opacity-50"
+            >
+              {loading ? 'Verifying...' : 'Verify & Complete Registration'}
+            </button>
+
+            <div className="flex items-center justify-between text-sm pt-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setStep('form');
+                  setError('');
+                }}
+                className="text-gray-600 hover:text-navy underline disabled:opacity-50"
+              >
+                Edit details
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={requestOtp}
+                className="text-navy font-medium hover:underline disabled:opacity-50"
+              >
+                Resend code
+              </button>
+            </div>
+          </div>
+        ) : (
+        <>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-gray-700 mb-2">Full Name *</label>
@@ -252,8 +343,10 @@ export default function Register() {
           disabled={loading}
           className="btn-primary w-full py-3 disabled:opacity-50"
         >
-          {loading ? 'Registering...' : 'Register'}
+          {loading ? 'Sending Verification Code...' : 'Send Verification Code'}
         </button>
+        </>
+        )}
       </form>
       
       <div className="text-center mt-6">

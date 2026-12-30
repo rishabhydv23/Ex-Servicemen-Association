@@ -6,6 +6,8 @@ import morgan from 'morgan';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import createError from 'http-errors';
+import rateLimit from 'express-rate-limit';
+import mongoose from 'mongoose';
 
 import connectDb from './modules/config/db.js';
 import authRoutes from './modules/routes/auth.js';
@@ -19,6 +21,11 @@ import publicRoutes from './routes/public.js';
 
 dotenv.config();
 
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET must be set in production.');
+  process.exit(1);
+}
+
 const app = express();
 app.set('trust proxy', 1);
 // Use the PORT from environment or default to 10000 for Render
@@ -27,10 +34,12 @@ const PORT = process.env.PORT || 10000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Database
-connectDb();
-
 // Configure CORS to allow multiple origins including both common Vite ports
+const extraOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 const corsOptions = {
   origin: function (origin, callback) {
     // Allow requests with no origin (like mobile apps or curl requests)
@@ -40,11 +49,10 @@ const corsOptions = {
     const allowedOrigins = [
       'http://localhost:5173',
       'http://localhost:5174',
-      'https://ex-servicemen-frontend.onrender.com',
-      process.env.CLIENT_URL
+      ...extraOrigins
     ];
     
-    if (allowedOrigins.indexOf(origin) !== -1) {
+    if (allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
@@ -70,19 +78,42 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
   }
 }));
 
+// Rate limiting
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many attempts, please try again later.' },
+});
+
+app.use('/api', apiLimiter);
+
 // Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/user-auth', userAuthRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/user-auth', authLimiter, userAuthRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/gallery', galleryRoutes);
 app.use('/api/members', memberRoutes);
-app.use('/api/contact', contactRoutes);
+app.use('/api/contact', authLimiter, contactRoutes);
 
 // Health check endpoint
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'ok' : 'degraded',
+    db: dbReady ? 'connected' : 'disconnected',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // 404 handler
@@ -100,6 +131,9 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on port ${PORT}`);
+// Connect DB then start server
+connectDb().then(() => {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 });

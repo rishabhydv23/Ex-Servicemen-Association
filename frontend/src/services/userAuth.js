@@ -16,6 +16,16 @@ userApi.interceptors.request.use((config) => {
   return config;
 });
 
+// Send registration OTP
+export const sendRegistrationOtp = async (email) => {
+  try {
+    const response = await userApi.post('/send-otp', { email });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: 'Failed to send verification code' };
+  }
+};
+
 // Registration function
 export const registerUser = async (userData) => {
   try {
