@@ -1,10 +1,9 @@
 import axios from 'axios';
-
-const baseURL = import.meta.env.VITE_API_URL || '/api';
+import { API_BASE_URL } from './api';
 
 // Create axios instance for user authentication
 const userApi = axios.create({
-  baseURL: `${baseURL}/user-auth`
+  baseURL: `${API_BASE_URL}/user-auth`
 });
 
 // Add token to requests

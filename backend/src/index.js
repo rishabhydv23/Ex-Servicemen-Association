@@ -106,6 +106,15 @@ app.use('/api/gallery', galleryRoutes);
 app.use('/api/members', memberRoutes);
 app.use('/api/contact', authLimiter, contactRoutes);
 
+// Root endpoint
+app.get('/', (_req, res) => {
+  res.json({
+    status: 'ok',
+    message: 'Ex-Servicemen Association API is running',
+    health: '/api/health',
+  });
+});
+
 // Health check endpoint
 app.get('/api/health', (_req, res) => {
   const dbReady = mongoose.connection.readyState === 1;

@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { INDIA_STATES_DISTRICTS } from '../data/indiaStatesDistricts';
-
-const baseURL = import.meta.env.VITE_API_URL || '/api';
+import { API_BASE_URL } from '../services/api';
 
 interface ServiceDetails {
   branch: string;
@@ -76,7 +75,7 @@ export default function Register() {
     setInfoMessage('');
 
     try {
-      const response = await axios.post(`${baseURL}/user-auth/send-otp`, {
+      const response = await axios.post(`${API_BASE_URL}/user-auth/send-otp`, {
         email: formData.email.trim(),
       });
       setOtpToken(response.data.otpToken);
@@ -107,7 +106,7 @@ export default function Register() {
     try {
       const { state, district, city, ...rest } = formData;
       const address = [city.trim(), district, state].filter(Boolean).join(', ');
-      const response = await axios.post(`${baseURL}/user-auth/register`, {
+      const response = await axios.post(`${API_BASE_URL}/user-auth/register`, {
         ...rest,
         address,
         otpToken,
