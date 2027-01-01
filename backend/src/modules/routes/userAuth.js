@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Member from '../models/Member.js';
 import { requireUserAuth } from '../middleware/auth.js';
-import { sendEmailOtp, verifyEmailOtp } from '../services/signops.js';
+import { sendEmailOtp, verifyEmailOtp } from '../services/resendOtp.js';
 
 const router = Router();
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
