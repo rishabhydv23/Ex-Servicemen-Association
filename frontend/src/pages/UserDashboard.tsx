@@ -43,6 +43,17 @@ export default function UserDashboard() {
           </button>
         </div>
 
+        {user.membershipStatus === 'pending' && (
+          <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            Your registration has been received and is pending admin verification. Once approved by an administrator, you will be added to Additional Members.
+          </div>
+        )}
+        {user.membershipStatus === 'rejected' && (
+          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+            Your membership registration was not approved by an administrator. Please contact the foundation for details.
+          </div>
+        )}
+
         <div className="card p-6 mb-8">
           <h2 className="text-2xl font-bold text-navy font-serif mb-4">Profile Information</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

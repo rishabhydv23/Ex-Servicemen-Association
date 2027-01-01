@@ -33,4 +33,23 @@ export type Member = {
   priority?: number
 }
 
+export type RegisteredUser = {
+  _id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  phone?: string
+  address?: string
+  membershipStatus: 'pending' | 'active' | 'inactive' | 'rejected'
+  memberId?: string
+  serviceDetails?: {
+    branch?: string
+    rank?: string
+    serviceNumber?: string
+    fromDate?: string
+    toDate?: string
+  }
+  createdAt: string
+}
+
 

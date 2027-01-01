@@ -5,6 +5,7 @@ const MemberSchema = new mongoose.Schema(
     name: { type: String, required: true },
     role: { type: String, required: true },
     bio: { type: String },
+    mobile: { type: String },
     photoUrl: { type: String },
     priority: { type: Number, default: 0 },
   },

@@ -11,9 +11,10 @@ const UserSchema = new mongoose.Schema(
     address: { type: String },
     membershipStatus: { 
       type: String, 
-      enum: ['pending', 'active', 'inactive'], 
+      enum: ['pending', 'active', 'inactive', 'rejected'], 
       default: 'pending' 
     },
+    memberId: { type: mongoose.Schema.Types.ObjectId, ref: 'Member' },
     serviceDetails: {
       branch: { type: String },
       rank: { type: String },

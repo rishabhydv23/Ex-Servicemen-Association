@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-import Member from '../models/Member.js';
 import { requireUserAuth } from '../middleware/auth.js';
 import { sendEmailOtp, verifyEmailOtp } from '../services/resendOtp.js';
 
@@ -90,17 +89,9 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ message: 'User with this email already exists' });
     }
     
-    // Create user with password
+    // Create user with pending membership status until approved by admin
     const userData = { name, email: normalizedEmail, emailVerified: true, phone, address, serviceDetails };
     const user = await User.createWithPassword(userData, password);
-
-    // Also add to members list (best effort)
-    try {
-      const role = (serviceDetails && serviceDetails.rank) || 'Member';
-      await Member.create({ name, role, bio: address });
-    } catch (err) {
-      console.warn('Could not create member entry for user', email, err);
-    }
     
     // Generate JWT token
     const token = jwt.sign(
@@ -131,12 +122,13 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body || {};
+    const normalizedEmail = (email || '').trim().toLowerCase();
     
-    if (!email || !password) {
+    if (!normalizedEmail || !password) {
       return res.status(400).json({ message: 'Email and password required' });
     }
     
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
